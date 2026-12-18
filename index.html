@@ -1,0 +1,332 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Prabal portfolio</title>
+<meta name="claude:search" content="A developer portfolio that builds itself in front of you. Eighteen colored cursors fly in as you scroll and construct each section in turn: outline, color, then content. Keyboard controls build the whole page, replay it or glide down it automatically. Covers full-stack projects, a tech stack and a contact block.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<script>document.documentElement.classList.add("js");</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout concept: a normal long portfolio whose every block is a "layer". Layers start invisible and are built by cursor agents in three passes: outline, fill, content. A fixed control bar reports the build. */
+:root {
+  --bg: #eceff4;
+  --fg: #0e1420;
+  --muted: #566176;
+  --hair: #cdd5e1;
+  --surface: #f8f9fb;
+  --accent: #ff4d2e;
+  --on-accent: #0e1420;
+  --wire: #5a6fd1;
+  --tint: rgba(90, 111, 209, .13);
+  --barbg: #0e1420;
+  --barfg: #e8ecf3;
+  --sans: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  --display: "Syne", "DM Sans", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0b0f17; --fg: #e8ecf3; --muted: #8e99ad; --hair: #232c3d; --surface: #121826;
+    --accent: #ff6a4d; --wire: #8fa2ff; --tint: rgba(143, 162, 255, .15);
+    --barbg: #e8ecf3; --barfg: #0e1420; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0b0f17; --fg: #e8ecf3; --muted: #8e99ad; --hair: #232c3d; --surface: #121826;
+  --accent: #ff6a4d; --wire: #8fa2ff; --tint: rgba(143, 162, 255, .15);
+  --barbg: #e8ecf3; --barfg: #0e1420; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 400 16px/1.55 var(--sans);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 110px; }
+a { color: inherit; }
+.wrap { max-width: 1120px; margin: 0 auto; display: grid; gap: 28px; padding-top: 18px; }
+section { display: grid; gap: 20px; min-width: 0; }
+section[id] { scroll-margin-top: 16px; }
+
+/* layers */
+.layer { position: relative; border-radius: 10px; background: var(--layer-bg, transparent); }
+.layer > * { min-width: 0; }
+.js .layer { transition: background-color .45s, outline-color .3s, box-shadow .4s; outline: 1.5px dashed transparent; }
+.js .layer > * { transition: opacity .45s; }
+.js .layer:not(.done) { background: transparent; box-shadow: none !important; }
+.js .layer:not(.done) > * { opacity: 0; }
+.js .layer.wire { outline-color: var(--wire); }
+.js .layer.fill:not(.done) { background: var(--tint); }
+.js .layer.fill { outline-color: transparent; }
+.js .layer.done { background: var(--layer-bg, transparent); }
+.layer::before { content: attr(data-tag); position: absolute; top: 6px; left: 8px; font: 500 10px/1 var(--mono);
+  letter-spacing: .08em; text-transform: uppercase; color: var(--wire); opacity: 0; transition: opacity .3s; pointer-events: none; z-index: 1; }
+.js .layer.wire:not(.fill)::before { opacity: 1; }
+
+/* nav */
+.nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 18px; }
+.logo { font: 800 20px/1 var(--display); letter-spacing: -.02em; text-decoration: none; }
+.nl { display: flex; gap: 22px; font-size: 14px; font-weight: 500; color: var(--muted); }
+.nl a { text-decoration: none; }
+.nl a:hover { color: var(--fg); }
+
+/* hero */
+.hero { display: grid; gap: 14px; padding-block: 28px 12px; min-width: 0; }
+.eyebrow { font: 500 12px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--accent); padding: 8px 4px; width: fit-content; }
+.h1w { padding: 4px; }
+h1 { margin: 0; font: 800 clamp(48px, 14vw, 176px)/.88 var(--display); letter-spacing: -.045em; overflow-wrap: anywhere; }
+.sub { font-size: clamp(16px, 2.1vw, 21px); max-width: 52ch; color: var(--muted); padding: 6px 4px; margin: 0; }
+.sub strong { color: var(--fg); font-weight: 600; }
+.ctas { display: flex; flex-wrap: wrap; gap: 10px; padding: 6px 4px; width: fit-content; }
+.btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border-radius: 8px; font-weight: 600; font-size: 15px; text-decoration: none; border: 1.5px solid var(--fg); cursor: pointer; background: transparent; color: var(--fg); font-family: inherit; }
+.btn.primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.btn:focus-visible, .bar button:focus-visible, .nl a:focus-visible { outline: 2px solid var(--wire); outline-offset: 2px; }
+
+.strip { display: flex; flex-wrap: wrap; gap: 8px 22px; padding: 16px 18px; font: 500 12px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); --layer-bg: var(--surface); box-shadow: inset 0 0 0 1px var(--hair); }
+
+h2.sh { margin: 0; font: 800 clamp(30px, 5vw, 52px)/1 var(--display); letter-spacing: -.03em; padding: 4px; width: fit-content; }
+.about { margin: 0; max-width: 62ch; font-size: clamp(17px, 2vw, 21px); line-height: 1.5; padding: 8px 4px; }
+
+/* work */
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 14px; }
+.card { display: flex; flex-direction: column; gap: 8px; padding: 22px 18px 18px; --layer-bg: var(--surface); box-shadow: inset 0 0 0 1px var(--hair); }
+.card .k { font: 500 11px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.card h3 { margin: 0; font: 800 24px/1.05 var(--display); letter-spacing: -.02em; }
+.card p { margin: 0; color: var(--muted); font-size: 15px; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 8px; }
+.tags span { font: 500 11px/1 var(--mono); padding: 6px 8px; border-radius: 5px; box-shadow: inset 0 0 0 1px var(--hair); }
+
+/* stack */
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 14px; }
+.col { padding: 22px 18px 18px; --layer-bg: var(--surface); box-shadow: inset 0 0 0 1px var(--hair); }
+.col h3 { margin: 0 0 10px; font: 500 12px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.col ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-weight: 500; }
+
+/* contact + footer */
+.contact { padding: clamp(24px, 5vw, 48px) clamp(18px, 4vw, 40px); display: grid; gap: 14px; --layer-bg: var(--fg); color: var(--bg); }
+.contact h2 { margin: 0; font: 800 clamp(30px, 6vw, 64px)/1 var(--display); letter-spacing: -.03em; max-width: 14ch; }
+.contact p { margin: 0; max-width: 52ch; opacity: .8; }
+.contact .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.contact .btn { border-color: var(--bg); color: var(--bg); }
+.contact .btn.primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.contact code { font: 500 14px/1 var(--mono); word-break: break-all; }
+.foot { padding: 18px 4px 6px; font: 500 12px/1.6 var(--mono); color: var(--muted); letter-spacing: .04em; }
+
+/* cursors */
+.cur { position: fixed; left: 0; top: 0; z-index: 60; pointer-events: none; opacity: 0; will-change: transform; display: flex; align-items: flex-start; }
+.cur svg { width: 16px; height: 20px; flex: none; filter: drop-shadow(0 1px 1px rgba(0,0,0,.35)); }
+.cur span { margin: 12px 0 0 -2px; padding: 3px 7px; border-radius: 4px; font: 500 10px/1 var(--mono); letter-spacing: .04em; color: #0b0f17; white-space: nowrap; }
+
+/* control bar */
+.bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 70; background: var(--barbg); color: var(--barfg);
+  padding: 10px max(16px, env(safe-area-inset-left, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; font: 500 12px/1.2 var(--mono); }
+.bar .stats { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.bar b { font-weight: 500; font-variant-numeric: tabular-nums; }
+.bar .st { color: var(--accent); }
+.bar .ctl { display: flex; flex-wrap: wrap; gap: 6px; }
+.bar button { font: inherit; color: inherit; background: transparent; border: 1px solid currentColor; border-radius: 6px; padding: 7px 9px; cursor: pointer; opacity: .85; }
+.bar button:hover, .bar button[aria-pressed="true"] { opacity: 1; background: color-mix(in srgb, currentColor 16%, transparent); }
+.bar kbd { opacity: .6; margin-left: 4px; font: inherit; }
+@media (max-width: 560px) { .bar kbd { display: none; } .nl { gap: 14px; } }
+</style>
+
+<main class="wrap">
+  <header class="layer nav" data-tag="nav">
+    <a class="logo" href="#top">PRABAL.</a>
+    <nav class="nl" aria-label="Sections"><a href="#about">About</a><a href="#work">Work</a><a href="#stack">Stack</a><a href="#contact">Contact</a></nav>
+  </header>
+
+  <section class="hero" id="top">
+    <p class="layer eyebrow" data-tag="label"><span>Full-stack developer</span></p>
+    <div class="layer h1w" data-tag="headline"><h1>PRABAL.</h1></div>
+    <p class="layer sub" data-tag="intro"><span>I build web products for Nepal. <strong>Prices in NPR, eSewa and Khalti checkout, local time zones</strong>, and a database that matches what the screen says.</span></p>
+    <div class="layer ctas" data-tag="buttons"><a class="btn primary" href="#work">See the work</a><a class="btn" href="#contact">Get in touch</a></div>
+  </section>
+
+  <div class="layer strip" data-tag="stack strip"><span>Next.js</span><span>React</span><span>Node.js</span><span>MongoDB</span><span>Tailwind</span><span>Expo</span><span>Three.js</span></div>
+
+  <section id="about">
+    <h2 class="layer sh" data-tag="heading"><span>About</span></h2>
+    <p class="layer about" data-tag="text"><span>I am a software developer working across the full stack. Most of what I make runs end to end for real local conditions: a hospital in Nepal, a learning platform that takes eSewa, a bus app that has to work on patchy mobile data. I like finishing the whole product, from the dashboard to the payment.</span></p>
+  </section>
+
+  <section id="work">
+    <h2 class="layer sh" data-tag="heading"><span>Work</span></h2>
+    <div class="cards">
+      <article class="layer card" data-tag="project"><span class="k">Healthcare</span><h3>MediCore</h3><p>Hospital management system for Nepal-based hospitals, built as one enterprise platform.</p><div class="tags"><span>HMS</span><span>Enterprise</span></div></article>
+      <article class="layer card" data-tag="project"><span class="k">Education</span><h3>LMS with eSewa</h3><p>Learning platform with courses, dashboards, auth and eSewa payments on the MERN stack.</p><div class="tags"><span>MongoDB</span><span>Express</span><span>React</span><span>Node</span></div></article>
+      <article class="layer card" data-tag="project"><span class="k">Mobile</span><h3>BusTrack</h3><p>Live bus tracking: an Expo mobile app for riders and a Next.js dashboard for operators.</p><div class="tags"><span>React Native</span><span>Expo</span><span>Next.js</span></div></article>
+      <article class="layer card" data-tag="project"><span class="k">3D</span><h3>Gargantua</h3><p>A real-time simulation of the Interstellar black hole, ray traced in GLSL shaders.</p><div class="tags"><span>React 19</span><span>R3F</span><span>GLSL</span></div></article>
+      <article class="layer card" data-tag="project"><span class="k">Desktop</span><h3>J.A.R.V.I.S.</h3><p>A desktop AI assistant with a holographic command-center interface.</p><div class="tags"><span>React</span><span>Node</span></div></article>
+      <article class="layer card" data-tag="project"><span class="k">E-commerce</span><h3>BloomStudio</h3><p>Florist storefront with accounts, cart state and an admin side, on the App Router.</p><div class="tags"><span>Next.js</span><span>NextAuth</span><span>Redux Toolkit</span></div></article>
+    </div>
+  </section>
+
+  <section id="stack">
+    <h2 class="layer sh" data-tag="heading"><span>Stack</span></h2>
+    <div class="cols">
+      <div class="layer col" data-tag="frontend"><h3>Frontend</h3><ul><li>React and Vite</li><li>Next.js App Router</li><li>Tailwind CSS</li><li>Redux Toolkit</li><li>React Three Fiber</li></ul></div>
+      <div class="layer col" data-tag="backend"><h3>Backend</h3><ul><li>Node.js and Express</li><li>MongoDB and Mongoose</li><li>NextAuth</li><li>REST APIs</li></ul></div>
+      <div class="layer col" data-tag="payments"><h3>Payments</h3><ul><li>eSewa</li><li>Khalti</li><li>Stripe</li></ul></div>
+      <div class="layer col" data-tag="mobile"><h3>Mobile</h3><ul><li>React Native</li><li>Expo</li></ul></div>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="layer contact" data-tag="contact">
+      <h2>Have something to build?</h2>
+      <p>Tell me what it should do and who it is for. Replace the address below with your own before you share this page.</p>
+      <div class="row"><button class="btn primary" id="copy" type="button">Copy email</button><code id="mail">hello@yourname.example</code></div>
+    </div>
+  </section>
+
+  <footer class="layer foot" data-tag="footer"><span>Assembled live by 18 cursors. Press Space to build everything, R to replay, A to glide.</span></footer>
+</main>
+
+<div class="bar" role="toolbar" aria-label="Build controls">
+  <div class="stats"><span><b id="ag">18</b> agents</span><span><b id="cnt">0</b> / <b id="tot">0</b> layers</span><span class="st" id="st">Ready</span></div>
+  <div class="ctl">
+    <button type="button" id="bAll">Build all<kbd>Space</kbd></button>
+    <button type="button" id="bRe">Replay<kbd>R</kbd></button>
+    <button type="button" id="bGl" aria-pressed="false">Glide<kbd>A</kbd></button>
+    <button type="button" id="bSp">1x<kbd>S</kbd></button>
+  </div>
+</div>
+
+<script>
+(function () {
+  var reduced = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var layers = Array.prototype.slice.call(document.querySelectorAll(".layer"));
+  var names = ["layout","grid","color","type","spacing","copy","icons","images","motion","a11y","perf","nav","cards","forms","seo","state","api","qa"];
+  var speeds = [1, 2, 4], si = 0, speed = 1;
+  var queue = [], timers = [], running = 0, done = 0, draining = false, glide = false;
+  var $ = function (id) { return document.getElementById(id); };
+  $("tot").textContent = layers.length;
+
+  // agents
+  var free = [], agents = names.map(function (n, i) {
+    var el = document.createElement("div");
+    el.className = "cur"; el.setAttribute("aria-hidden", "true");
+    var c = "hsl(" + Math.round(i * 360 / names.length) + " 85% 68%)";
+    el.innerHTML = '<svg viewBox="0 0 16 20"><path d="M1 1l13 8-6 2-3 7z" fill="' + c + '" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/></svg><span style="background:' + c + '">' + n + '</span>';
+    document.body.appendChild(el);
+    var a = { el: el }; free.push(a); return a;
+  });
+
+  function T(fn, ms) { var t = setTimeout(fn, ms / speed); timers.push(t); return t; }
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+  function inView(l) { var r = l.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; }
+  function status() {
+    var busy = queue.length || running;
+    $("cnt").textContent = done;
+    $("st").textContent = busy ? "Building" : (done >= layers.length ? "Complete" : "Ready");
+  }
+  function finish(l) { if (l._s !== 2) { l._s = 2; done++; } l.classList.add("wire", "fill", "done"); status(); }
+  function move(a, x, y, dur) {
+    a.el.style.transitionDuration = (dur / speed) + "ms, .2s";
+    a.el.style.transform = "translate3d(" + Math.round(x) + "px," + Math.round(y) + "px,0)";
+  }
+  function pt(l, fx, fy, pad) {
+    var r = l.getBoundingClientRect();
+    return [clamp(r.left + r.width * fx + pad, 8, innerWidth - 80), clamp(r.top + r.height * fy + pad, 8, innerHeight - 40)];
+  }
+
+  function cursorBuild(l, a) {
+    running++; status();
+    var el = a.el, p0 = pt(l, 0, 0, 10);
+    el.style.transition = "none"; el.style.opacity = 0;
+    el.style.transform = "translate3d(" + (Math.random() < .5 ? -60 : innerWidth + 20) + "px," + clamp(p0[1] - 60 + Math.random() * 120, 8, innerHeight - 40) + "px,0)";
+    void el.offsetWidth;
+    el.style.transitionProperty = "transform, opacity";
+    el.style.opacity = 1;
+    move(a, p0[0], p0[1], 560);
+    T(function () { l.classList.add("wire"); var p = pt(l, 1, 1, -26); move(a, p[0], p[1], 460); }, 580);
+    T(function () { l.classList.add("fill"); var p = pt(l, .5, .5, 0); move(a, p[0], p[1], 300); }, 1060);
+    T(function () { finish(l); var p = pt(l, Math.random() < .5 ? -.05 : 1.05, .5, 0); move(a, p[0], p[1], 600); }, 1400);
+    T(function () { el.style.opacity = 0; }, 1900);
+    T(function () { running--; free.push(a); status(); }, 2400);
+  }
+
+  function drain() {
+    if (draining) return;
+    draining = true;
+    (function step() {
+      while (queue.length) {
+        var l = queue[0];
+        if (l._s === 2) { queue.shift(); continue; }
+        if (reduced || !inView(l)) { queue.shift(); finish(l); continue; }
+        break;
+      }
+      if (!queue.length) { draining = false; status(); return; }
+      if (free.length) cursorBuild(queue.shift(), free.pop());
+      T(step, 130);
+    })();
+  }
+
+  function enqueue(l) { if (l._s === 0 || l._s === undefined) { l._s = 1; queue.push(l); } }
+  function check() {
+    layers.forEach(function (l) {
+      if (!l._s) { var r = l.getBoundingClientRect(); if (r.top < innerHeight * .92 && r.bottom > 0) enqueue(l); }
+    });
+    if (queue.length) { status(); drain(); }
+  }
+  function buildAll() { layers.forEach(enqueue); status(); drain(); }
+  function reset() {
+    timers.forEach(clearTimeout); timers = []; queue = []; running = 0; done = 0; draining = false;
+    setGlide(false);
+    agents.forEach(function (a) { a.el.style.opacity = 0; });
+    free = agents.slice();
+    layers.forEach(function (l) { l._s = 0; l.classList.remove("wire", "fill", "done"); });
+    window.scrollTo({ top: 0, behavior: "instant" });
+    status();
+    if (reduced) { layers.forEach(finish); } else { autoplay(); }
+  }
+
+  // glide
+  var last = 0, acc = 0;
+  function setGlide(on) {
+    glide = on; $("bGl").setAttribute("aria-pressed", on ? "true" : "false");
+    if (on) { last = performance.now(); requestAnimationFrame(tick); }
+  }
+  function tick(now) {
+    if (!glide) return;
+    acc += (now - last) / 1000 * 70 * speed; last = now;
+    var whole = Math.floor(acc);
+    if (whole) { acc -= whole; window.scrollBy(0, whole); }
+    var atEnd = innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+    if (atEnd) { setGlide(false); return; }
+    requestAnimationFrame(tick);
+  }
+  function setSpeed() { si = (si + 1) % speeds.length; speed = speeds[si]; $("bSp").firstChild.nodeValue = speed + "x"; }
+
+  $("bAll").addEventListener("click", buildAll);
+  $("bRe").addEventListener("click", reset);
+  $("bGl").addEventListener("click", function () { setGlide(!glide); });
+  $("bSp").addEventListener("click", setSpeed);
+  document.addEventListener("keydown", function (e) {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    var onBtn = e.target && e.target.tagName === "BUTTON";
+    if (e.code === "Space" && !onBtn) { e.preventDefault(); buildAll(); }
+    else if (e.key === "r" || e.key === "R") reset();
+    else if (e.key === "a" || e.key === "A") setGlide(!glide);
+    else if (e.key === "s" || e.key === "S") setSpeed();
+  });
+  ["wheel", "touchstart"].forEach(function (ev) { window.addEventListener(ev, function () { if (glide) setGlide(false); }, { passive: true }); });
+  window.addEventListener("scroll", check, { passive: true });
+  window.addEventListener("resize", check);
+
+  // copy
+  $("copy").addEventListener("click", function () {
+    var b = this, text = $("mail").textContent;
+    function ok() { b.textContent = "Copied"; setTimeout(function () { b.textContent = "Copy email"; }, 1500); }
+    try { navigator.clipboard.writeText(text).then(ok, function () { var r = document.createRange(); r.selectNodeContents($("mail")); var s = getSelection(); s.removeAllRanges(); s.addRange(r); }); }
+    catch (err) { var r = document.createRange(); r.selectNodeContents($("mail")); var s = getSelection(); s.removeAllRanges(); s.addRange(r); }
+  });
+
+  status();
+  function autoplay() {
+    setTimeout(check, 150);
+    setTimeout(function () { if (!glide && !draining && window.scrollY < 10) setGlide(true); }, 2600);
+  }
+  if (reduced) { layers.forEach(finish); } else { autoplay(); }
+})();
+</script>
+
+</body></html>
